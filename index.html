@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Calculadora</title>
+
+    <link rel="manifest" href="data:application/json,%7B%22name%22%3A%22M%C3%A9dia%20Calc%22%2C%22short_name%22%3A%22M%C3%A9dia%20Calc%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f5f7fa%22%2C%22theme_color%22%3A%22%23f5f7fa%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20100%20100'%3E%3Ctext%20y%3D'.9em'%20font-size%3D'90'%3E%F0%9F%8E%93%3C%2Ftext%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
+
+    <meta name="theme-color" id="theme-color-meta" content="#f5f7fa">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Média Calc">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --font-family: 'Nunito', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --bg-color: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --card-color: #ffffff;
+            --text-color: #333;
+            --text-color-light: #555;
+            --text-color-heading: #1a255a;
+            --input-bg: #ffffff;
+            --input-border: #ccc;
+            --input-focus-border: #2563eb;
+            --input-focus-shadow: rgba(37, 99, 235, 0.2);
+            --btn-primary-bg: #2563eb;
+            --btn-primary-hover: #1d4ed8;
+            --btn-secondary-bg: #e5e7eb;
+            --btn-secondary-text: #374151;
+            --btn-secondary-hover: #d1d5db;
+            --input-error-border: #b91c1c;
+            --input-error-shadow: rgba(185, 28, 28, 0.2);
+            --icon-color: #718096;
+            --settings-bg: #f8f9fa;
+            --theme-color-light: "#f5f7fa";
+        }
+
+        body.dark-mode {
+            --bg-color: linear-gradient(135deg, #2d3748 0%, #1a202c 100%);
+            --card-color: #2d3748;
+            --text-color: #e2e8f0;
+            --text-color-light: #a0aec0;
+            --text-color-heading: #ffffff;
+            --input-bg: #4a5568;
+            --input-border: #718096;
+            --input-focus-border: #63b3ed;
+            --input-focus-shadow: rgba(99, 179, 237, 0.2);
+            --btn-primary-bg: #4299e1;
+            --btn-primary-hover: #63b3ed;
+            --btn-secondary-bg: #4a5568;
+            --btn-secondary-text: #e2e8f0;
+            --btn-secondary-hover: #718096;
+            --input-error-border: #fca5a5;
+            --input-error-shadow: rgba(252, 165, 165, 0.2);
+            --icon-color: #a0aec0;
+            --settings-bg: #1a202c;
+            --theme-color-dark: "#2d3748";
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body { height: 100%; }
+
+        body {
+            font-family: var(--font-family);
+            background: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            transition: background-color 0.3s, color 0.3s;
+            touch-action: manipulation;
+            overflow-y: auto; 
+        }
+
+        .header-controls {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .control-button, .theme-selector {
+            display: flex;
+            align-items: center;
+            background-color: var(--card-color);
+            padding: 5px;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .theme-selector label {
+            font-size: 0.9rem; margin-right: 8px; color: var(--text-color-light); padding-left: 5px;
+        }
+
+        .theme-selector select {
+            border: none; background-color: transparent; color: var(--text-color);
+            font-family: var(--font-family); font-weight: 700; cursor: pointer; outline: none;
+            padding: 5px 8px;
+        }
+
+        .theme-selector select option {
+            background-color: var(--card-color); color: var(--text-color);
+        }
+        
+        #settings-button {
+            cursor: pointer; padding: 10px; line-height: 1;
+        }
+        #settings-button svg {
+            width: 20px; height: 20px; fill: var(--icon-color);
+            transition: transform 0.3s ease;
+        }
+        #settings-button.open svg {
+            transform: rotate(60deg);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: var(--card-color);
+            padding: 30px 35px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 30, 80, 0.08);
+            transition: background-color 0.3s;
+            position: relative; 
+            overflow: hidden; 
+            animation: fadeIn 0.5s ease-out;
+            margin-bottom: 20px; 
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .settings-panel {
+            background-color: var(--settings-bg);
+            margin: -30px -35px 20px -35px;
+            padding: 0 35px;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, opacity 0.4s ease-out, padding 0.4s ease-out;
+        }
+
+        .settings-panel.open {
+            max-height: 200px; opacity: 1; padding: 20px 35px;
+        }
+        .settings-panel .form-group { margin-bottom: 0; }
+        .settings-panel label { font-size: 0.95rem; }
+
+        h1 {
+            text-align: center; color: var(--text-color-heading);
+            margin-bottom: 10px; font-weight: 800;
+        }
+        p {
+            text-align: center; color: var(--text-color-light);
+            margin-bottom: 30px; font-size: 1rem;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block; margin-bottom: 8px; font-weight: 700;
+        }
+        .form-group input {
+            width: 100%; padding: 14px 15px; border: 1px solid var(--input-border);
+            border-radius: 8px; font-size: 1.1rem; font-family: var(--font-family);
+            background-color: var(--input-bg); color: var(--text-color);
+            transition: all 0.3s;
+        }
+        .form-group input:focus {
+            outline: none; border-color: var(--input-focus-border);
+            box-shadow: 0 0 0 3px var(--input-focus-shadow);
+        }
+        .form-group input.invalid {
+            border-color: var(--input-error-border);
+            box-shadow: 0 0 0 3px var(--input-error-shadow);
+        }
+
+        .botoes-container {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 15px; margin-top: 10px;
+        }
+        button {
+            padding: 15px; border: none; border-radius: 8px;
+            font-size: 1.1rem; font-weight: 700; font-family: var(--font-family);
+            cursor: pointer; transition: all 0.3s ease;
+        }
+        #btn-calcular {
+            background-color: var(--btn-primary-bg); color: white;
+        }
+        #btn-calcular:hover {
+            background-color: var(--btn-primary-hover); transform: translateY(-2px);
+        }
+        #btn-calcular:disabled {
+            background-color: var(--btn-secondary-bg); color: var(--text-color-light);
+            opacity: 0.7; cursor: not-allowed; transform: none;
+        }
+        #btn-limpar {
+            background-color: var(--btn-secondary-bg); color: var(--btn-secondary-text);
+        }
+        #btn-limpar:hover { background-color: var(--btn-secondary-hover); }
+
+        .footer-credit {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.85rem;
+            color: var(--text-color-light);
+            opacity: 0.7;
+        }
+
+        #resultado {
+            margin-top: 30px; padding: 20px; border-radius: 8px;
+            text-align: center; font-size: 1.2rem; font-weight: 700;
+            display: none; line-height: 1.5;
+            animation: slideUp 0.4s ease-out;
+            position: relative; 
+        }
+        
+        .share-button {
+            position: absolute; top: 10px; right: 10px;
+            background: none; border: none; cursor: pointer;
+            padding: 5px; opacity: 0.6; transition: opacity 0.2s;
+        }
+        .share-button:hover { opacity: 1; }
+        .share-button svg { width: 22px; height: 22px; fill: var(--icon-color); }
+
+        .aprovado { background-color: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .reprovado { background-color: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .precisa-nota { background-color: #e0f2fe; color: #0c4a6e; border: 1px solid #7dd3fc; }
+        .erro { background-color: #fef9c3; color: #854d0e; border: 1px solid #fde047; font-size: 1rem; }
+        
+        body.dark-mode .aprovado { background-color: #2f5d40; color: #dcfce7; border-color: #38a169; }
+        body.dark-mode .reprovado { background-color: #5c2c2c; color: #fee2e2; border-color: #e53e3e; }
+        body.dark-mode .precisa-nota { background-color: #2c4a6e; color: #e0f2fe; border-color: #4299e1; }
+        body.dark-mode .erro { background-color: #69520e; color: #fef9c3; border-color: #d69e2e; }
+
+        .confetti-piece {
+            position: absolute; width: 10px; height: 10px;
+            background-color: #f00; opacity: 0; z-index: 100;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-controls">
+        <div class="control-button" id="settings-button" title="Configurações">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                <path d="M10 3.75a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5a.75.75 0 01.75-.75zM10 14a.75.75 0 01.75.75v1.5a.75.75 0 01-1.5 0v-1.5A.75.75 0 0110 14zM15.25 10a.75.75 0 01.75-.75h1.5a.75.75 0 010 1.5h-1.5a.75.75 0 01-.75-.75zM2.5 10a.75.75 0 01.75-.75h1.5a.75.75 0 010 1.5h-1.5a.75.75 0 01-.75-.75zM5.64 5.64a.75.75 0 011.06 0l1.06 1.06a.75.75 0 01-1.06 1.06l-1.06-1.06a.75.75 0 010-1.06zM12.24 12.24a.75.75 0 011.06 0l1.06 1.06a.75.75 0 01-1.06 1.06l-1.06-1.06a.75.75 0 010-1.06zM5.64 14.36a.75.75 0 010-1.06l1.06-1.06a.75.75 0 011.06 1.06l-1.06 1.06a.75.75 0 01-1.06 0zM12.24 7.76a.75.75 0 010-1.06l1.06-1.06a.75.75 0 011.06 1.06l-1.06 1.06a.75.75 0 01-1.06 0z"></path>
+            </svg>
+        </div>
+        <div class="theme-selector">
+            <label for="theme-toggle">Tema:</label>
+            <select id="theme-toggle">
+                <option value="system">Auto</option>
+                <option value="light">Claro</option>
+                <option value="dark">Escuro</option>
+            </select>
+        </div>
+    </div>
+
+    <main class="container">
+        <div class="settings-panel" id="settings-panel">
+            <div class="form-group">
+                <label for="target-media">Média Alvo</label>
+                <input type="text" id="target-media" inputmode="decimal" min="0" max="10" step="0.1" value="6" enterkeyhint="done">
+            </div>
+        </div>
+
+        <h1>Calculadora Escolar</h1>
+        <p id="subtitle">Calcule a nota necessária ou sua média final.</p>
+
+        <form id="calcForm">
+            <div class="form-group">
+                <label for="t1">Nota 1º Trimestre (Peso 3)</label>
+                <input type="text" id="t1" inputmode="decimal" placeholder="Digite a nota de 0 a 10" enterkeyhint="next">
+            </div>
+
+            <div class="form-group">
+                <label for="t2">Nota 2º Trimestre (Peso 3)</label>
+                <input type="text" id="t2" inputmode="decimal" placeholder="Digite a nota de 0 a 10" enterkeyhint="next">
+            </div>
+
+            <div class="form-group">
+                <label for="t3">Nota 3º Trimestre (Peso 4)</label>
+                <input type="text" id="t3" inputmode="decimal" placeholder="Deixe em branco para descobrir" enterkeyhint="done">
+            </div>
+
+            <div class="botoes-container">
+                <button type="button" id="btn-calcular" disabled>Calcular</button>
+                <button type="button" id="btn-limpar" class="secondary">Limpar</button>
+            </div>
+        </form>
+        
+        <div class="footer-credit">
+            Criado por Arthur Kowalczuk
+        </div>
+
+        <div id="resultado" aria-live="polite">
+        </div>
+    </main>
+
+    <script>
+        const STORAGE_KEY_GRADES = 'calculadora_notas_v7';
+        const STORAGE_KEY_THEME = 'calculadora_tema_v7';
+        const STORAGE_KEY_SETTINGS = 'calculadora_settings_v7';
+        const CACHE_NAME = 'media-calc-cache-v7';
+
+        const inputT1 = document.getElementById('t1');
+        const inputT2 = document.getElementById('t2');
+        const inputT3 = document.getElementById('t3');
+        const btnCalcular = document.getElementById('btn-calcular');
+        const btnLimpar = document.getElementById('btn-limpar');
+        const resultadoDiv = document.getElementById('resultado');
+        const themeSelector = document.getElementById('theme-toggle');
+        const settingsButton = document.getElementById('settings-button');
+        const settingsPanel = document.getElementById('settings-panel');
+        const targetMediaInput = document.getElementById('target-media');
+        const subtitle = document.getElementById('subtitle');
+        const themeColorMeta = document.getElementById('theme-color-meta');
+        const allInputs = [inputT1, inputT2, inputT3, targetMediaInput];
+
+        const lightThemeColor = "#f5f7fa";
+        const darkThemeColor = "#1a202c"; 
+
+        function applyTheme(theme) {
+            let isDarkMode = false;
+            if (theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                isDarkMode = true;
+            }
+
+            if (isDarkMode) {
+                document.body.classList.add('dark-mode');
+                themeColorMeta.setAttribute('content', darkThemeColor);
+            } else {
+                document.body.classList.remove('dark-mode');
+                themeColorMeta.setAttribute('content', lightThemeColor);
+            }
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEY_THEME) || 'system';
+            themeSelector.value = savedTheme;
+            applyTheme(savedTheme);
+        }
+
+        themeSelector.addEventListener('change', () => {
+            const selectedTheme = themeSelector.value;
+            localStorage.setItem(STORAGE_KEY_THEME, selectedTheme);
+            applyTheme(selectedTheme);
+        });
+
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+            if (themeSelector.value === 'system') {
+                applyTheme('system');
+            }
+        });
+
+        function loadSettings() {
+            const savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS));
+            if (savedSettings && savedSettings.targetMedia) {
+                targetMediaInput.value = savedSettings.targetMedia;
+            }
+            updateSubtitle(targetMediaInput.value || 6);
+        }
+
+        function saveSettings() {
+            const settings = {
+                targetMedia: getCleanValue(targetMediaInput) || 6
+            };
+            localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+            updateSubtitle(settings.targetMedia);
+            checkFormValidity();
+        }
+        
+        function updateSubtitle(media) {
+            subtitle.textContent = `Calcule a nota necessária ou sua média final (Média ${media}).`;
+        }
+
+        settingsButton.addEventListener('click', () => {
+            vibrateFeedback(20);
+            settingsPanel.classList.toggle('open');
+            settingsButton.classList.toggle('open');
+        });
+        
+        targetMediaInput.addEventListener('input', saveSettings);
+
+        function saveGrades() {
+            const grades = {
+                t1: inputT1.value,
+                t2: inputT2.value,
+                t3: inputT3.value
+            };
+            localStorage.setItem(STORAGE_KEY_GRADES, JSON.stringify(grades));
+        }
+
+        function loadGrades() {
+            const savedGrades = JSON.parse(localStorage.getItem(STORAGE_KEY_GRADES));
+            if (savedGrades) {
+                inputT1.value = savedGrades.t1 || '';
+                inputT2.value = savedGrades.t2 || '';
+                inputT3.value = savedGrades.t3 || '';
+            }
+        }
+
+        function getCleanValue(input) {
+            if (input.value === '') return NaN;
+            const cleanValue = input.value.replace(',', '.');
+            return parseFloat(cleanValue);
+        }
+
+        function validateInput(input) {
+            const value = getCleanValue(input);
+            const isOptional = (input === inputT3 && input.value === '');
+            const min = parseFloat(input.min) || 0;
+            const max = parseFloat(input.max) || 10;
+            
+            if (input.value === '') {
+                input.classList.remove('invalid');
+                return isOptional;
+            }
+            
+            if (isNaN(value) || value < min || value > max) {
+                input.classList.add('invalid');
+                return false;
+            } else {
+                input.classList.remove('invalid');
+                return true;
+            }
+        }
+
+        function checkFormValidity() {
+            const isT1Valid = validateInput(inputT1);
+            const isT2Valid = validateInput(inputT2);
+            const isT3Valid = validateInput(inputT3);
+            const isMediaValid = validateInput(targetMediaInput);
+
+            btnCalcular.disabled = !(isT1Valid && isT2Valid && isT3Valid && isMediaValid);
+        }
+
+        allInputs.forEach(input => {
+            input.addEventListener('input', () => {
+                validateInput(input);
+                checkFormValidity();
+                if (input !== targetMediaInput) {
+                    saveGrades();
+                }
+            });
+        });
+
+        function vibrateFeedback(durationMs = 30) {
+            if (navigator.vibrate) {
+                try { navigator.vibrate(durationMs); } catch (e) {}
+            }
+        }
+
+        function performCalculation() {
+            if (btnCalcular.disabled) return; 
+
+            vibrateFeedback();
+
+            const t1 = getCleanValue(inputT1);
+            const t2 = getCleanValue(inputT2);
+            const t3 = getCleanValue(inputT3);
+            const targetMedia = getCleanValue(targetMediaInput);
+
+            resultadoDiv.style.display = 'block';
+            resultadoDiv.className = ''; 
+            resultadoDiv.innerHTML = ''; 
+
+            let resultText = '';
+            let showConfetti = false;
+
+            if (!isNaN(t3)) {
+                const mediaFinal = ((t1 * 3) + (t2 * 3) + (t3 * 4)) / 10;
+                
+                if (mediaFinal >= targetMedia) {
+                    resultText = `Sua Média Final é <strong>${mediaFinal.toFixed(2)}</strong>. <br>Parabéns, você foi aprovado!`;
+                    resultadoDiv.classList.add('aprovado');
+                    showConfetti = true;
+                } else {
+                    resultText = `Sua Média Final é <strong>${mediaFinal.toFixed(2)}</strong>. <br>Infelizmente, você não atingiu a média ${targetMedia}.`;
+                    resultadoDiv.classList.add('reprovado');
+                }
+            } else {
+                const pontuacaoAlvo = targetMedia * 10;
+                const pontuacaoAtual = (t1 * 3) + (t2 * 3);
+                const notaT3Necessaria = (pontuacaoAlvo - pontuacaoAtual) / 4;
+
+                if (notaT3Necessaria > 10) {
+                    resultText = `Você precisaria tirar <strong>${notaT3Necessaria.toFixed(2)}</strong>. <br>Infelizmente, não é mais possível atingir a média ${targetMedia}.`;
+                    resultadoDiv.classList.add('reprovado');
+                } else if (notaT3Necessaria <= 0) {
+                    resultText = `Parabéns! Você já foi aprovado e atingiu a média ${targetMedia}!`;
+                    resultadoDiv.classList.add('aprovado');
+                    showConfetti = true;
+                } else {
+                    resultText = `Você precisa tirar no mínimo <strong>${notaT3Necessaria.toFixed(2)}</strong> no 3º Trimestre.`;
+                    resultadoDiv.classList.add('precisa-nota');
+                }
+            }
+            
+            const textNode = document.createElement('span');
+            textNode.innerHTML = resultText;
+            resultadoDiv.appendChild(textNode);
+
+            createShareButton(resultadoDiv, resultText.replace(/<br>/g, ' ').replace(/<strong>/g, '').replace(/<\/strong>/g, ''));
+            
+            if (showConfetti) {
+                launchConfetti();
+            }
+            
+            resultadoDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        
+        btnCalcular.addEventListener('click', performCalculation);
+
+        btnLimpar.addEventListener('click', () => {
+            vibrateFeedback(50);
+            
+            [inputT1, inputT2, inputT3].forEach(input => {
+                input.value = '';
+                input.classList.remove('invalid');
+            });
+            resultadoDiv.innerHTML = '';
+            resultadoDiv.style.display = 'none';
+            resultadoDiv.className = '';
+            localStorage.removeItem(STORAGE_KEY_GRADES);
+            btnCalcular.disabled = true;
+            inputT1.focus();
+        });
+
+        function createShareButton(parent, textToShare) {
+            const shareButton = document.createElement('button');
+            shareButton.className = 'share-button';
+            shareButton.title = 'Compartilhar Resultado';
+            shareButton.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M13 4.5a2.5 2.5 0 11.752 4.82l-4.48 2.368a2.5 2.5 0 010 .623l4.48 2.368a2.5 2.5 0 11-.504 1.821l-4.48-2.368a2.5 2.5 0 110-4.269l4.48-2.368A2.5 2.5 0 0113 4.5z"></path></svg>`;
+            
+            shareButton.addEventListener('click', async () => {
+                vibrateFeedback(20);
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: 'Resultado da Calculadora de Média',
+                            text: textToShare
+                        });
+                    } catch (err) { console.error('Erro ao compartilhar:', err); }
+                } else {
+                    prompt("Copie o resultado:", textToShare);
+                }
+            });
+            parent.appendChild(shareButton);
+        }
+
+        function launchConfetti() {
+            const colors = ['#2563eb', '#fde047', '#16a34a', '#dc2626', '#f97316'];
+            const confettiCount = 50;
+            
+            for (let i = 0; i < confettiCount; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti-piece');
+                document.body.appendChild(confetti);
+
+                const xStart = window.innerWidth / 2;
+                const yStart = window.innerHeight / 2;
+                const xEnd = xStart + (Math.random() - 0.5) * 600;
+                const yEnd = yStart + (Math.random() - 0.5) * 600;
+                const size = Math.random() * 10 + 5;
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const duration = Math.random() * 2000 + 3000;
+                const rotation = Math.random() * 360;
+
+                confetti.style.width = `${size}px`;
+                confetti.style.height = `${size}px`;
+                confetti.style.backgroundColor = color;
+                confetti.style.left = `${xStart}px`;
+                confetti.style.top = `${yStart}px`;
+                confetti.style.opacity = 1;
+
+                confetti.animate([
+                    { transform: `translate3d(0, 0, 0) rotate(${rotation}deg)`, opacity: 1 },
+                    { transform: `translate3d(${xEnd - xStart}px, ${yEnd - yStart}px, 0) rotate(${rotation + 360}deg)`, opacity: 0 }
+                ], { duration: duration, easing: 'ease-out' });
+
+                setTimeout(() => { confetti.remove(); }, duration);
+            }
+        }
+        
+        function setupInputNavigation() {
+            const inputs = [inputT1, inputT2, inputT3];
+            inputs.forEach((input, index) => {
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.keyCode === 13) {
+                        e.preventDefault(); 
+                        
+                        const nextInput = inputs[index + 1];
+                        if (nextInput) {
+                            nextInput.focus(); 
+                        } else {
+                            input.blur(); 
+                            if (input.value !== '' && !btnCalcular.disabled) {
+                                performCalculation();
+                            } else if (input.value === '' && !btnCalcular.disabled) {
+                                performCalculation();
+                            }
+                        }
+                    }
+                });
+            });
+            
+            targetMediaInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.keyCode === 13) {
+                    e.preventDefault();
+                    targetMediaInput.blur();
+                }
+            });
+        }
+        
+        function setupSmartScroll() {
+            allInputs.forEach(input => {
+                input.addEventListener('focus', () => {
+                    setTimeout(() => {
+                         input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 300); 
+                });
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTheme();
+            loadSettings();
+            loadGrades();
+            checkFormValidity();
+            setupInputNavigation();
+            setupSmartScroll();
+        });
+        
+        if ('serviceWorker' in navigator) {
+            const swJS = `
+                const CACHE_NAME = '${CACHE_NAME}';
+                const URLS_TO_CACHE = ['.']; 
+
+                self.addEventListener('install', event => {
+                    event.waitUntil(
+                        caches.open(CACHE_NAME)
+                            .then(cache => {
+                                return cache.add(new Request('.', {cache: 'no-cache'}));
+                            })
+                    );
+                });
+
+                self.addEventListener('fetch', event => {
+                    event.respondWith(
+                        caches.match(event.request)
+                            .then(response => {
+                                if (response) {
+                                    return response;
+                                }
+                                return fetch(event.request).then(response => {
+                                    let responseToCache = response.clone();
+                                    caches.open(CACHE_NAME).then(cache => {
+                                        cache.put(event.request, responseToCache);
+                                    });
+                                    return response;
+                                });
+                            })
+                    );
+                });
+
+                self.addEventListener('activate', event => {
+                    event.waitUntil(
+                        caches.keys().then(cacheNames => {
+                            return Promise.all(
+                                cacheNames.filter(cacheName => cacheName !== CACHE_NAME)
+                                        .map(cacheName => caches.delete(cacheName))
+                            );
+                        })
+                    );
+                });
+            `;
+            
+            const blob = new Blob([swJS], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register(swUrl)
+                    .then(registration => {
+                        console.log('Service Worker registrado: OK');
+                    })
+                    .catch(error => {
+                        console.log('Falha no registro do Service Worker:', error);
+                    });
+            });
+        }
+
+    </script>
+
+</body>
+</html>
